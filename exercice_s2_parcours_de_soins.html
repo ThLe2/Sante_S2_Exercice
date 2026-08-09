@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercice — Le parcours de soins</title>
+<style>
+:root{--prune:#8C1E70;--pruneD:#5E1349;--pruneC:#F4E6EE;--gris:#3C3C3C;--grisM:#8A7A85;
+ --filet:#E8DCE5;--fond:#FAF6F8;--vert:#1B7A4B;--vertC:#EAF5EF;--rouge:#B3261E;--rougeC:#FCEDEC;
+ --or:#C9A961;--orC:#FCF4DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--gris);line-height:1.5;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--pruneD);color:#fff;padding:22px 16px 20px}
+header .in{max-width:880px;margin:0 auto}
+.marque{font-size:11px;letter-spacing:.12em;color:#E8C9DF;font-weight:700;margin-bottom:6px}
+h1{margin:0 0 6px;font-size:24px}
+header p{margin:0;color:#EBD6E4;font-size:14px}
+.card{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px;margin-top:20px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--pruneD)}
+.card .sub{margin:0 0 14px;color:var(--grisM);font-size:13.5px}
+.consigne{background:var(--pruneC);border-left:4px solid var(--prune);padding:12px 14px;
+ border-radius:0 6px 6px 0;font-size:14px;margin-bottom:16px}
+.consigne b{color:var(--pruneD)}
+.it{border-top:1px solid var(--filet);padding:13px 0}
+.it:first-of-type{border-top:0}
+.it .q{font-size:14px;margin-bottom:9px}
+.it .q b{color:var(--pruneD)}
+.ch{display:flex;gap:8px;flex-wrap:wrap}
+.ch button{border:1.5px solid var(--filet);background:#fff;color:var(--gris);border-radius:7px;
+ padding:7px 15px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.ch button:hover:not(:disabled){border-color:var(--prune)}
+.ch button.on{border-color:var(--prune);background:var(--pruneC);color:var(--pruneD)}
+.ch button:disabled{cursor:default;opacity:.75}
+.ch button.juste{border-color:var(--vert);background:var(--vertC);color:var(--vert);opacity:1}
+.ch button.rate{border-color:var(--rouge);background:var(--rougeC);color:var(--rouge);opacity:1}
+select{border:1.5px solid var(--filet);border-radius:7px;padding:8px 11px;font-size:14px;
+ font-family:inherit;color:var(--pruneD);font-weight:600;background:#fff;max-width:100%}
+select:focus{outline:none;border-color:var(--prune)}
+select.juste{border-color:var(--vert);background:var(--vertC)}
+select.rate{border-color:var(--rouge);background:var(--rougeC)}
+.x{margin-top:9px;padding:9px 12px;border-radius:7px;font-size:13.2px;display:none;
+ background:var(--fond);border-left:3px solid var(--prune)}
+.x.on{display:block}
+.x b{color:var(--pruneD)}
+.btn{border:0;border-radius:7px;padding:11px 22px;font-size:14.5px;font-weight:600;
+ cursor:pointer;font-family:inherit}
+.btn-p{background:var(--prune);color:#fff}
+.btn-p:disabled{background:#C9AABE;cursor:default}
+.btn-g{background:#fff;color:var(--prune);border:1px solid var(--prune)}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px;
+ border-top:1px solid var(--filet);padding-top:14px}
+.fige{color:var(--grisM);font-size:12.5px;font-style:italic}
+.msg{margin-top:11px;padding:10px 13px;border-radius:7px;font-size:13.5px;display:none}
+.msg.err{background:var(--rougeC);color:var(--rouge);border-left:4px solid var(--rouge);display:block}
+.msg.ok{background:var(--vertC);color:var(--vert);border-left:4px solid var(--vert);display:block}
+.score{background:var(--pruneD);color:#fff;border-radius:10px;padding:22px;text-align:center;
+ display:none;margin-top:20px}
+.score.on{display:block}
+.score .n{font-size:34px;font-weight:700}
+.score p{margin:8px 0 0;color:#EBD6E4;font-size:14px}
+footer{text-align:center;color:var(--grisM);font-size:11px;padding:24px 16px 30px}
+</style></head><body>
+
+<header><div class="in">
+<div class="marque">TMK PERFORMANCES</div>
+<h1>Exercice — Le parcours de soins</h1>
+<p>Séquence 2 · Exercice d'entraînement · 17 points</p>
+</div></header>
+
+<div class="wrap">
+<div id="liste"></div>
+
+<div class="score" id="score"><div class="n" id="scoreN">—</div><p id="scoreT"></p></div>
+
+<div class="bar" style="border:0;justify-content:center">
+  <button class="btn btn-g" onclick="rejouer()">Refaire l'exercice</button>
+</div>
+
+<footer>TMK Performances - N° Siret&nbsp;: 49841924100027 - Code NAF&nbsp;: 8559A</footer>
+</div>
+
+<script>const EX = {"total": 17, "seuil": 12, "ateliers": [{"titre": "Atelier 1 — Dans le parcours, ou hors du parcours ?", "sub": "8 situations · 8 points", "consigne": "Pour chaque situation, dites si le patient est <b>dans</b> le parcours de soins coordonnés ou <b>hors</b> du parcours. Rappelez-vous que le parcours ne sanctionne pas l'impossibilité de le respecter, mais le contournement du suivi coordonné.", "type": "bouton", "options": ["Dans le parcours", "Hors du parcours"], "items": [{"q": "<b>Monsieur Léglise</b>, 47 ans, consulte son médecin traitant pour une angine.", "rep": 0, "x": "C'est le cas de référence : le médecin traitant est le point d'entrée du parcours."}, {"q": "<b>Madame Toussaint</b>, 34 ans, prend rendez-vous directement chez son ophtalmologue pour renouveler ses lunettes, sans en parler à son médecin traitant.", "rep": 0, "x": "L'ophtalmologie fait partie des spécialités accessibles directement, au même titre que la gynécologie et la stomatologie. Le patient reste dans le parcours."}, {"q": "<b>Monsieur Barreau</b>, 45 ans, vient d'emménager et n'a déclaré aucun médecin traitant. Il consulte le généraliste du quartier.", "rep": 1, "x": "Sans médecin traitant déclaré, le patient est hors parcours pour l'essentiel de ses consultations. C'est une situation fréquente après un déménagement — et la première question à poser à un client qui s'étonne de son remboursement."}, {"q": "<b>Madame Cormier</b> est en vacances à six cents kilomètres de chez elle. Son fils fait une otite et elle consulte le généraliste du village.", "rep": 0, "x": "L'éloignement du lieu de résidence habituelle est assimilé au parcours. Le patient n'est pas sanctionné pour une impossibilité matérielle."}, {"q": "<b>Monsieur Delaporte</b>, 30 ans, prend rendez-vous chez un psychiatre sans passer par son médecin traitant.", "rep": 1, "x": "L'accès direct au psychiatre ne vaut que pour les patients de seize à vingt-cinq ans. À trente ans, Monsieur Delaporte sort du parcours."}, {"q": "Le fils de <b>Madame Sow</b>, 8 ans, est emmené chez un pédiatre. Aucun médecin traitant n'a été déclaré pour lui.", "rep": 0, "x": "Les patients de moins de seize ans n'ont pas à déclarer de médecin traitant : ils sont toujours dans le parcours."}, {"q": "<b>Monsieur Vidal</b> a besoin d'une ordonnance. Son médecin traitant est absent et il consulte le confrère qui le remplace.", "rep": 0, "x": "La consultation du remplaçant du médecin traitant est assimilée au parcours."}, {"q": "<b>Madame Prigent</b> a été adressée l'an dernier par son médecin traitant à un cardiologue qui la suit pour une pathologie chronique. Elle retourne le voir sans nouvelle lettre.", "rep": 0, "x": "L'orientation vers un médecin correspondant est initiale : elle n'a pas à être renouvelée à chaque consultation pour un suivi régulier. C'est une situation très mal comprise des assurés eux-mêmes."}]}, {"titre": "Atelier 2 — Pour quelle raison le patient reste-t-il dans le parcours ?", "sub": "5 situations · 5 points", "consigne": "Ces cinq patients sont tous <b>dans</b> le parcours de soins. Identifiez, pour chacun, le motif qui l'y maintient. Savoir nommer la raison, c'est pouvoir l'expliquer au client.", "type": "select", "options": ["Consultation du médecin traitant lui-même", "Orientation par le médecin traitant vers un correspondant", "Spécialité en accès direct autorisé", "Situation assimilée au parcours", "Patient de moins de seize ans"], "items": [{"q": "Madame Toussaint chez son ophtalmologue, sans passer par son médecin traitant.", "rep": 2, "x": "Gynécologie, ophtalmologie et stomatologie sont accessibles directement."}, {"q": "Le fils de Madame Sow, 8 ans, chez le pédiatre.", "rep": 4, "x": "En deçà de seize ans, la logique du parcours ne s'applique pas."}, {"q": "Monsieur Vidal chez le remplaçant de son médecin traitant.", "rep": 3, "x": "Remplacement, urgence, éloignement et indisponibilité du médecin traitant sont assimilés au parcours."}, {"q": "Madame Prigent chez le cardiologue qui la suit depuis un an.", "rep": 1, "x": "Le cardiologue est son médecin correspondant : l'adressage initial vaut pour la séquence de soins."}, {"q": "Monsieur Delcourt, 22 ans, chez un psychiatre, sans être adressé.", "rep": 2, "x": "L'accès direct au psychiatre est ouvert de seize à vingt-cinq ans."}]}, {"titre": "Atelier 3 — Vrai ou faux", "sub": "4 affirmations · 4 points", "consigne": "Quatre idées reçues, dont une seule est exacte.", "type": "bouton", "options": ["Vrai", "Faux"], "items": [{"q": "Le médecin traitant est nécessairement un médecin généraliste.", "rep": 1, "x": "Il n'est ni nécessairement généraliste, ni nécessairement le plus proche du domicile. La déclaration est un acte volontaire, modifiable à tout moment."}, {"q": "Un médecin consulté hors parcours peut pratiquer un dépassement d'honoraires particulier, même s'il exerce en honoraires opposables.", "rep": 0, "x": "C'est la conséquence la moins connue du non-respect du parcours, et elle s'ajoute à la minoration du remboursement."}, {"q": "Hors parcours, la base de remboursement de la consultation est abaissée.", "rep": 1, "x": "La base ne change pas. Ce qui change, c'est la part que la Sécurité sociale accepte de rembourser sur cette base."}, {"q": "La minoration appliquée hors parcours peut être compensée par un contrat santé responsable, si la garantie est suffisante.", "rep": 1, "x": "La loi l'interdit. Un client hors parcours qui espère que sa complémentaire rattrapera la différence sera déçu — mieux vaut qu'il l'apprenne avant l'acte."}]}]};</script>
+<script>
+['copy','cut','paste','contextmenu','dragstart'].forEach(e =>
+  document.addEventListener(e, ev => ev.preventDefault()));
+
+const REP = {};              /* "a_i" -> index choisi */
+const FAIT = {};             /* atelier validé */
+const PTS = {};
+
+function rendre(){
+  let h = "";
+  EX.ateliers.forEach((a, ai) => {
+    h += '<div class="card"><h2>' + a.titre + '</h2><div class="sub">' + a.sub + '</div>'
+       + '<div class="consigne">' + a.consigne + '</div>';
+    a.items.forEach((it, i) => {
+      h += '<div class="it"><div class="q">' + it.q + '</div>';
+      if(a.type === "select"){
+        h += '<select id="s' + ai + '_' + i + '" onchange="choisirSel(' + ai + ',' + i + ')">'
+           + '<option value="">— à choisir —</option>'
+           + a.options.map((o, j) => '<option value="' + j + '">' + o + '</option>').join("")
+           + '</select>';
+      }else{
+        const opts = it.o || a.options;
+        h += '<div class="ch" id="c' + ai + '_' + i + '">'
+           + opts.map((o, j) => '<button id="b' + ai + '_' + i + '_' + j
+               + '" onclick="choisir(' + ai + ',' + i + ',' + j + ')">' + o + '</button>').join("")
+           + '</div>';
+      }
+      if(it.x) h += '<div class="x" id="x' + ai + '_' + i + '"></div>';
+      h += '</div>';
+    });
+    h += '<div class="bar"><button class="btn btn-p" id="v' + ai + '" onclick="valider(' + ai + ')">'
+       + 'Valider l\'atelier</button><span class="fige" id="f' + ai + '"></span></div>'
+       + '<div class="msg" id="m' + ai + '"></div></div>';
+  });
+  document.getElementById("liste").innerHTML = h;
+}
+
+function choisir(ai, i, j){
+  if(FAIT[ai]) return;
+  REP[ai + "_" + i] = j;
+  const a = EX.ateliers[ai], opts = a.items[i].o || a.options;
+  opts.forEach((_, k) =>
+    document.getElementById("b" + ai + "_" + i + "_" + k).classList.toggle("on", k === j));
+}
+function choisirSel(ai, i){
+  if(FAIT[ai]) return;
+  const v = document.getElementById("s" + ai + "_" + i).value;
+  if(v === "") delete REP[ai + "_" + i]; else REP[ai + "_" + i] = +v;
+}
+
+function valider(ai){
+  if(FAIT[ai]) return;                       /* garde : atelier déjà validé */
+  const a = EX.ateliers[ai];
+  const manque = a.items.map((_, i) => i).filter(i => REP[ai + "_" + i] === undefined);
+  if(manque.length){                          /* complétude AVANT toute correction */
+    const m = document.getElementById("m" + ai);
+    m.className = "msg err";
+    m.textContent = manque.length === 1
+      ? "Une réponse manque encore dans cet atelier."
+      : manque.length + " réponses manquent encore dans cet atelier.";
+    return;
+  }
+  FAIT[ai] = true;
+  let pts = 0;
+  a.items.forEach((it, i) => {
+    const don = REP[ai + "_" + i], ok = (don === it.rep);
+    if(ok) pts++;
+    if(a.type === "select"){
+      const s = document.getElementById("s" + ai + "_" + i);
+      s.disabled = true; s.classList.add(ok ? "juste" : "rate");
+      if(!ok) s.title = "";
+    }else{
+      const opts = it.o || a.options;
+      opts.forEach((_, k) => {
+        const b = document.getElementById("b" + ai + "_" + i + "_" + k);
+        b.disabled = true;
+        if(k === it.rep) b.classList.add("juste");
+        else if(k === don) b.classList.add("rate");
+      });
+    }
+    if(it.x){
+      const x = document.getElementById("x" + ai + "_" + i);
+      x.innerHTML = "<b>" + (ok ? "Juste." : "Réponse attendue : "
+          + ((a.type === "select" ? a.options : (it.o || a.options))[it.rep]) + ".") + "</b> " + it.x;
+      x.classList.add("on");
+    }
+  });
+  PTS[ai] = pts;
+  const b = document.getElementById("v" + ai);
+  b.disabled = true; b.textContent = "Atelier validé";
+  document.getElementById("f" + ai).textContent = "Réponses figées";
+  const m = document.getElementById("m" + ai);
+  m.className = "msg " + (pts === a.items.length ? "ok" : "err");
+  m.textContent = pts + " bonne(s) réponse(s) sur " + a.items.length + ".";
+  if(EX.ateliers.every((_, k) => FAIT[k])) bilan();
+}
+
+function bilan(){
+  const t = EX.ateliers.reduce((s, _, k) => s + (PTS[k] || 0), 0);
+  document.getElementById("scoreN").textContent = t + " / " + EX.total;
+  document.getElementById("scoreT").textContent = t >= EX.seuil
+    ? "Séquence acquise. Vous pouvez passer au questionnaire."
+    : "Reprenez la capsule et la fiche mémo avant de passer au questionnaire.";
+  document.getElementById("score").classList.add("on");
+  const sc = document.getElementById("score");
+  if(sc.scrollIntoView) sc.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function rejouer(){
+  Object.keys(REP).forEach(k => delete REP[k]);
+  Object.keys(FAIT).forEach(k => delete FAIT[k]);
+  Object.keys(PTS).forEach(k => delete PTS[k]);
+  rendre();
+  document.getElementById("score").classList.remove("on");
+  if(window.scrollTo) window.scrollTo({top:0, behavior:"smooth"});
+}
+
+rendre();
+</script>
+</body></html>
